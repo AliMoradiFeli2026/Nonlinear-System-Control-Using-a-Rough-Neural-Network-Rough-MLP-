@@ -1,0 +1,122 @@
+# Nonlinear System Control Using a Rough Neural Network (Rough MLP)
+
+## 1. Project Overview
+
+This project investigates the application of neural network-based controllers for controlling a nonlinear dynamical system. In particular, a Rough Multilayer Perceptron (Rough MLP) is implemented and evaluated as an intelligent control approach.
+
+The main objective is to investigate the capability of rough neural networks to approximate nonlinear system behavior and generate appropriate control signals through an adaptive learning mechanism.
+
+The implementation uses the hyperbolic tangent (`tanh`) activation function and a backpropagation-based learning algorithm.
+
+## 2. Nonlinear System Model
+
+The controlled system is described by the following nonlinear differential equations:
+
+\[
+\dot{x}_1=x_2
+\]
+
+\[
+\dot{x}_2=-2x_2x_1-2x_1^3-x_2^2+u
+\]
+
+\[
+y=x_1
+\]
+
+Where:
+
+- \(x_1\): First state variable.
+- \(x_2\): Second state variable.
+- \(u\): Control input.
+- \(y\): Measured system output.
+
+**Sampling time:**
+
+\[
+T_s=0.01\ \text{s}
+\]
+
+The system is simulated using a discrete-time implementation with the specified sampling time.
+
+## 3. Rough Neural Network Architecture
+
+The Rough MLP architecture is based on lower and upper weight representations.
+
+Unlike a conventional MLP, the Rough MLP calculates lower and upper outputs at the hidden layer. These outputs are subsequently combined to generate the final network output.
+
+### 3.1 Activation Function
+
+The hyperbolic tangent activation function is used:
+
+\[
+f(net)=\tanh(net)
+\]
+
+Its derivative is:
+
+\[
+f'(net)=1-\tanh^2(net)
+\]
+
+### 3.2 Forward Propagation
+
+The first layer is calculated as:
+
+\[
+net^1=W^1x
+\]
+
+\[
+o^1=f^1(net^1)
+\]
+
+The lower and upper representations of the second layer are:
+
+\[
+net_L^2=W_L^2o^1
+\]
+
+\[
+net_U^2=W_U^2o^1
+\]
+
+Their corresponding outputs are:
+
+\[
+o_L^2=\min\left(f^2(net_L^2),f^2(net_U^2)\right)
+\]
+
+\[
+o_U^2=\max\left(f^2(net_L^2),f^2(net_U^2)\right)
+\]
+
+The final output is obtained through a weighted combination:
+
+\[
+o^2=\alpha o_U^2+\beta o_L^2
+\]
+
+where \(\alpha\) and \(\beta\) determine the contribution of the upper and lower representations.
+
+## 4. Learning Algorithm: Backpropagation
+
+The network parameters are updated by minimizing the squared tracking error:
+
+\[
+E=\frac{1}{2}e^2
+\]
+
+The lower and upper weights are adapted using gradient-based learning:
+
+\[
+\Delta W_L^2=-\eta\frac{\partial E}{\partial W_L^2}
+\]
+
+\[
+\Delta W_U^2=-\eta\frac{\partial E}{\partial W_U^2}
+\]
+
+The gradient calculation considers the active minimum and maximum branches of the rough neural network.
+
+The first-layer weights are also updated through the chain rule
